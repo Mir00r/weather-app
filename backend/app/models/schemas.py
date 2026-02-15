@@ -16,6 +16,38 @@ class WeatherResponse(BaseModel):
     icon: str = Field("", description="Weather icon code", examples=["04d"])
     feels_like: float = Field(0.0, description="Feels like temperature in Celsius", examples=[32.0])
     pressure: int = Field(0, description="Atmospheric pressure in hPa", examples=[1013])
+    sunrise: int = Field(0, description="Sunrise UTC timestamp", examples=[1700000000])
+    sunset: int = Field(0, description="Sunset UTC timestamp", examples=[1700040000])
+    visibility: int = Field(0, description="Visibility in metres", examples=[10000])
+
+
+class ForecastDay(BaseModel):
+    """Single day in a 5-day forecast."""
+
+    date: str = Field(..., description="ISO date string", examples=["2026-02-16"])
+    temp_min: float = Field(..., description="Minimum temperature °C", examples=[24.0])
+    temp_max: float = Field(..., description="Maximum temperature °C", examples=[32.0])
+    humidity: int = Field(..., ge=0, le=100, examples=[75])
+    wind_speed: float = Field(..., ge=0, examples=[8.0])
+    condition: str = Field(..., examples=["Rain"])
+    icon: str = Field("", examples=["10d"])
+
+
+class ForecastResponse(BaseModel):
+    """5-day weather forecast."""
+
+    location: str = Field(..., examples=["Kuala Lumpur"])
+    forecast: list[ForecastDay] = Field(..., description="Daily forecast entries")
+
+
+class GeocodingResult(BaseModel):
+    """A single geocoding result (city lookup)."""
+
+    name: str = Field(..., examples=["Kuala Lumpur"])
+    lat: float = Field(..., examples=[3.1390])
+    lon: float = Field(..., examples=[101.6869])
+    country: str = Field("", examples=["MY"])
+    state: str = Field("", examples=["Kuala Lumpur"])
 
 
 class WeatherQuery(BaseModel):

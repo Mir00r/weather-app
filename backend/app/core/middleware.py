@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+import uuid
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -29,18 +30,22 @@ def register_middleware(app: FastAPI) -> None:
         allow_headers=["*"],
     )
 
-    # Request logging & timing
+    # Request ID + logging + timing
     @app.middleware("http")
     async def log_requests(request: Request, call_next: Any) -> Any:
+        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4())[:8])
         start = time.perf_counter()
         response = await call_next(request)
         duration_ms = (time.perf_counter() - start) * 1000
+        response.headers["X-Request-ID"] = request_id
         logger.info(
-            "method=%s path=%s status=%s duration=%.2fms",
+            "rid=%s method=%s path=%s status=%s duration=%.2fms client=%s",
+            request_id,
             request.method,
             request.url.path,
             response.status_code,
             duration_ms,
+            request.client.host if request.client else "unknown",
         )
         return response
 
@@ -55,6 +60,7 @@ def register_middleware(app: FastAPI) -> None:
         response.headers["Content-Security-Policy"] = "default-src 'self'"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(self)"
+        response.headers["Cache-Control"] = "no-store"
         return response
 
 
